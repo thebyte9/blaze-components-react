@@ -87,10 +87,16 @@ const unlinkRanges = (editorState, ranges) => {
       ),
     editorState.getCurrentContent()
   );
+  const selection = editorState.getSelection();
 
+  // applyEntity leaves selectionAfter on the last range, which redo would select.
   return EditorState.acceptSelection(
-    EditorState.push(editorState, contentState, APPLY_ENTITY),
-    editorState.getSelection()
+    EditorState.push(
+      editorState,
+      contentState.set("selectionAfter", selection),
+      APPLY_ENTITY
+    ),
+    selection
   );
 };
 

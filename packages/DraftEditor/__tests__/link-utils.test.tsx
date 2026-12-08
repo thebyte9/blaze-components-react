@@ -107,6 +107,23 @@ describe("link utils", () => {
       expect(urlAt(undone, "b", 7)).toBe("https://example.com/second");
     });
 
+    test("keeps the original selection after undo and redo", () => {
+      const editorState = select("a", 10);
+      const redone = EditorState.redo(
+        EditorState.undo(removeSelectedLinks(editorState))
+      );
+      const selection = redone.getSelection();
+
+      expect(urlAt(redone, "a", 10)).toBeNull();
+      expect(selection.isCollapsed()).toBe(true);
+      expect(selection.getAnchorOffset()).toBe(10);
+      expect(
+        EditorState.undo(removeSelectedLinks(editorState))
+          .getSelection()
+          .getAnchorOffset()
+      ).toBe(10);
+    });
+
     test("returns the same state when no link is selected", () => {
       const editorState = select("a", 0, "a", 4);
 
