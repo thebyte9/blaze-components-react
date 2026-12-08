@@ -28,6 +28,10 @@ const TARGET_BLANK = "_blank";
 const ADD_LINK = "add-link";
 const MUTABLE = "MUTABLE";
 const CODE = "CODE";
+const APPLY_ENTITY = "apply-entity";
+const UNDO = "undo";
+const FORMAT = "format";
+const REMOVE_LINK = "remove-link";
 
 const KEY_BINDING_HANDLED = "handled";
 const KEY_BINDING_NOT_HANDLED = "not-handled";
@@ -35,6 +39,7 @@ const KEY_BINDING_SAVE_ACTION = "myeditor-save";
 const KEY_BINDING_TOOLBAR_ACTION = "myeditor-toolbar";
 const KEY_BINDING_ADD_LINK = "myeditor-link";
 const KEY_BINDING_UNDO = "myeditor-undo";
+const KEY_BINDING_REMOVE_LINK = "myeditor-remove-link";
 
 export {
   KEY_BINDING_HANDLED,
@@ -43,6 +48,7 @@ export {
   KEY_BINDING_TOOLBAR_ACTION,
   KEY_BINDING_ADD_LINK,
   KEY_BINDING_UNDO,
+  KEY_BINDING_REMOVE_LINK,
   LINK,
   HANDLED,
   NOT_HANDLED,
@@ -73,4 +79,8 @@ export {
   ADD_LINK,
   MUTABLE,
   CODE,
+  APPLY_ENTITY,
+  UNDO,
+  FORMAT,
+  REMOVE_LINK,
 };

@@ -4,17 +4,27 @@ import Input from "@blaze-react/input";
 import Modal from "@blaze-react/modal";
 import PropTypes from "prop-types";
 import React, { useEffect, useState } from "react";
+import { hasSelectedLink } from "./link-utils";
 
 const EditorViewLinkModal = ({
   editorState,
   onClose,
   onSave,
+  onRemove,
   linkContentState,
 }) => {
   const [url, setUrl] = useState("");
   const [componentState, setComponentState] = useState(linkContentState);
 
   const handleOnChange = ({ value }) => setUrl(value);
+  const isExistingLink = !!componentState || hasSelectedLink(editorState);
+
+  const removeAction = {
+    callback: () => onRemove(componentState),
+    "data-testid": "link-modal-remove-button",
+    modifiers: ["small", "remove-link"],
+    textButton: "Remove link",
+  };
 
   useEffect(() => {
     const selection = editorState.getSelection();
@@ -60,17 +70,19 @@ const EditorViewLinkModal = ({
         onClose();
       }}
       actions={[
+        ...(onRemove && isExistingLink ? [removeAction] : []),
         {
           textButton: "Save",
           callback: () => {
             onSave(url, componentState);
           },
           modifiers: ["small"],
+          "data-testid": "link-modal-save-button",
         },
       ]}
     >
       <Input
-        label="Insert URL"
+        label={isExistingLink ? "Edit link" : "Insert URL"}
         placeholder="Insert URL"
         modifier="full-width"
         onChange={handleOnChange}
@@ -87,10 +99,12 @@ EditorViewLinkModal.propTypes = {
   onClose: PropTypes.func.isRequired,
   onSave: PropTypes.func.isRequired,
   linkContentState: PropTypes.object,
+  onRemove: PropTypes.func,
 };
 
 EditorViewLinkModal.defaultProps = {
   linkContentState: null,
+  onRemove: null,
 };
 
 export default EditorViewLinkModal;

@@ -30,6 +30,7 @@ import {
   KEY_BINDING_HANDLED,
   KEY_BINDING_NOT_HANDLED,
   KEY_BINDING_UNDO,
+  KEY_BINDING_REMOVE_LINK,
   BLOCKQUOTE,
   HANDLED,
   HORIZONTAL_RULE,
@@ -38,12 +39,16 @@ import {
   MUTABLE,
   ADD_LINK,
   BACKSPACE_COMMAND,
+  UNDO,
+  FORMAT,
+  REMOVE_LINK,
 } from "./constants";
 import DecoratedLink from "./DecoratedLink";
 import EditorViewLinkModal from "./EditorViewLinkModal";
 import InlineToolbar from "./InlineToolbar";
 import { IDraftEditorProps } from "./interfaces";
 import linkStrategy from "./link-strategy";
+import { removeLinkByEntity, removeSelectedLinks } from "./link-utils";
 import parseTextBlock from "./text-block-parser";
 import { Rect } from "./inline-toolbar-utils";
 
@@ -101,7 +106,7 @@ const DraftEditor: FunctionComponent<IDraftEditorProps> = ({
   });
 
   const handleOnChange = (state) => {
-    save(state);
+    commit(state);
   };
 
   const focusEditor = React.useCallback(() => {
@@ -181,6 +186,12 @@ const DraftEditor: FunctionComponent<IDraftEditorProps> = ({
     }
   };
 
+  // Draft only calls onChange for its own edits, so report ours to the form too.
+  const commit = (state, action) => {
+    save(state, action);
+    onEditorChange(state);
+  };
+
   const contentState: ContentState = editorState.getCurrentContent();
 
   const getBlockStyle = (block: ContentBlock): string => {
@@ -193,8 +204,17 @@ const DraftEditor: FunctionComponent<IDraftEditorProps> = ({
   const handleKeyCommand = (command) => {
     if (command === KEY_BINDING_UNDO) {
       const undoState = EditorState.undo(editorState);
-      save(undoState, UNDO);
-      return KEY_BINDING_NOT_HANDLED;
+      commit(undoState, UNDO);
+      return KEY_BINDING_HANDLED;
+    }
+
+    if (command === KEY_BINDING_REMOVE_LINK) {
+      const unlinked = removeSelectedLinks(editorState);
+      if (unlinked === editorState) {
+        return KEY_BINDING_NOT_HANDLED;
+      }
+      commit(unlinked, REMOVE_LINK);
+      return KEY_BINDING_HANDLED;
     }
 
     if (command === KEY_BINDING_ADD_LINK) {
@@ -225,8 +245,7 @@ const DraftEditor: FunctionComponent<IDraftEditorProps> = ({
     const newState = RichUtils.handleKeyCommand(editorState, command);
 
     if (newState && command !== BACKSPACE_COMMAND) {
-      setEditorState(newState);
-      save(newState, FORMAT);
+      commit(newState, FORMAT);
 
       return KEY_BINDING_HANDLED;
     }
@@ -237,9 +256,7 @@ const DraftEditor: FunctionComponent<IDraftEditorProps> = ({
   const handleAddLink = (url, linkState) => {
     if (url === "") {
       if (linkState) {
-        const newEditorState = removeEntity(editorState);
-        setEditorState(newEditorState);
-        save(newEditorState, ADD_LINK);
+        commit(removeLinkByEntity(editorState, linkState.entityKey), REMOVE_LINK);
       } else {
         const selection = editorState.getSelection();
         if (!selection.isCollapsed()) {
@@ -248,8 +265,7 @@ const DraftEditor: FunctionComponent<IDraftEditorProps> = ({
             selection,
             null
           );
-          setEditorState(newEditorState);
-          save(newEditorState, ADD_LINK);
+          commit(newEditorState, ADD_LINK);
         }
       }
     } else {
@@ -264,7 +280,7 @@ const DraftEditor: FunctionComponent<IDraftEditorProps> = ({
           currentContent: contentStateWithLink,
         });
 
-        save(newEditorState, ADD_LINK);
+        commit(newEditorState, ADD_LINK);
       } else {
         const contentStateWithEntity = contentState.createEntity(
           LINK,
@@ -286,10 +302,20 @@ const DraftEditor: FunctionComponent<IDraftEditorProps> = ({
           currentContent: contentStateWithLink,
         });
 
-        save(newEditorState, ADD_LINK);
+        commit(newEditorState, ADD_LINK);
       }
     }
 
+    showAddLinkModal(false);
+  };
+
+  const handleRemoveLink = (linkState) => {
+    commit(
+      linkState
+        ? removeLinkByEntity(editorState, linkState.entityKey)
+        : removeSelectedLinks(editorState),
+      REMOVE_LINK
+    );
     showAddLinkModal(false);
   };
 
@@ -315,7 +341,7 @@ const DraftEditor: FunctionComponent<IDraftEditorProps> = ({
     }
 
     if (e.keyCode === 75 && KeyBindingUtil.hasCommandModifier(e)) {
-      return KEY_BINDING_ADD_LINK;
+      return e.shiftKey ? KEY_BINDING_REMOVE_LINK : KEY_BINDING_ADD_LINK;
     }
 
     return getDefaultKeyBinding(e);
@@ -404,6 +430,10 @@ const DraftEditor: FunctionComponent<IDraftEditorProps> = ({
           }}
           onSave={(url, linkState) => {
             handleAddLink(url, linkState);
+            setLinkContentState(undefined);
+          }}
+          onRemove={(linkState) => {
+            handleRemoveLink(linkState);
             setLinkContentState(undefined);
           }}
           linkContentState={linkContentState}
