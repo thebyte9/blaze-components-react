@@ -91,6 +91,33 @@ describe("DraftEditor link removal and key commands", () => {
     expect(lastValue(onChange).blocks[0].inlineStyleRanges).toEqual([]);
   });
 
+  test("Ctrl/Cmd+Shift+Z and Ctrl+Y redo an undone change", () => {
+    const { press, onChange } = renderEditor();
+    const bold = [{ offset: 0, length: 24, style: "BOLD" }];
+
+    press(65); // select all
+    press(66);
+    press(90);
+    press(90, { shiftKey: true });
+    expect(lastValue(onChange).blocks[0].inlineStyleRanges).toEqual(bold);
+
+    press(90);
+    press(89, { metaKey: false }); // Ctrl+Y outside macOS
+    expect(lastValue(onChange).blocks[0].inlineStyleRanges).toEqual(bold);
+  });
+
+  test("Ctrl/Cmd+Shift+Z with nothing to redo changes nothing", () => {
+    const { press, onChange } = renderEditor();
+
+    press(65);
+    press(66);
+    press(90, { shiftKey: true });
+
+    expect(lastValue(onChange).blocks[0].inlineStyleRanges).toEqual([
+      { offset: 0, length: 24, style: "BOLD" },
+    ]);
+  });
+
   test("Ctrl/Cmd+Z undoes Remove link in one step", () => {
     const { press, onChange } = renderEditor();
 

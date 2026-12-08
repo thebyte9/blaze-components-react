@@ -30,6 +30,7 @@ import {
   KEY_BINDING_HANDLED,
   KEY_BINDING_NOT_HANDLED,
   KEY_BINDING_UNDO,
+  KEY_BINDING_REDO,
   KEY_BINDING_REMOVE_LINK,
   BLOCKQUOTE,
   HANDLED,
@@ -40,6 +41,7 @@ import {
   ADD_LINK,
   BACKSPACE_COMMAND,
   UNDO,
+  REDO,
   FORMAT,
   REMOVE_LINK,
 } from "./constants";
@@ -208,6 +210,12 @@ const DraftEditor: FunctionComponent<IDraftEditorProps> = ({
       return KEY_BINDING_HANDLED;
     }
 
+    // REDO is Draft's own Ctrl+Y binding on Windows/Linux.
+    if (command === KEY_BINDING_REDO || command === REDO) {
+      commit(EditorState.redo(editorState), REDO);
+      return KEY_BINDING_HANDLED;
+    }
+
     if (command === KEY_BINDING_REMOVE_LINK) {
       const unlinked = removeSelectedLinks(editorState);
       if (unlinked === editorState) {
@@ -329,7 +337,7 @@ const DraftEditor: FunctionComponent<IDraftEditorProps> = ({
 
   const myKeyBindingFn = (e) => {
     if (e.keyCode === 90 && KeyBindingUtil.hasCommandModifier(e)) {
-      return KEY_BINDING_UNDO;
+      return e.shiftKey ? KEY_BINDING_REDO : KEY_BINDING_UNDO;
     }
 
     if (e.keyCode === 83 && KeyBindingUtil.hasCommandModifier(e)) {
