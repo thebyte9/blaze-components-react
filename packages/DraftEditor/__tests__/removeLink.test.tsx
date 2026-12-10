@@ -1,40 +1,10 @@
 // @ts-nocheck
-import { fireEvent, render } from "@testing-library/react";
+import { fireEvent } from "@testing-library/react";
 import expect from "expect";
-import React from "react";
-import DraftEditor from "../src";
-import { RAW_WITH_LINK } from "./fixtures";
-
-declare let window: any;
-
-const lastValue = (onChange) => {
-  const calls = onChange.mock.calls;
-  return JSON.parse(calls[calls.length - 1][0].event.target.value);
-};
-
-const renderEditor = () => {
-  const onChange = jest.fn();
-  const utils = render(
-    <DraftEditor value={JSON.stringify(RAW_WITH_LINK)} onChange={onChange} />
-  );
-  const editor = utils.container.querySelector(".public-DraftEditor-content");
-  const press = (keyCode, extra = {}) =>
-    fireEvent.keyDown(editor, { keyCode, which: keyCode, ctrlKey: true, metaKey: true, ...extra });
-
-  return { ...utils, onChange, editor, press };
-};
+import { lastValue, mockSelection, renderEditor } from "./render-editor";
 
 describe("DraftEditor link removal and key commands", () => {
-  beforeAll(() => {
-    window.scrollTo = () => ({});
-    window.getSelection = () => ({
-      addRange: () => ({}),
-      extend: () => ({}),
-      rangeCount: 0,
-      removeAllRanges: () => ({}),
-    });
-    document.createRange = () => ({ setStart: () => ({}) });
-  });
+  beforeAll(mockSelection);
 
   test("Remove link in the link modal unlinks the clicked link and keeps its text", () => {
     const { getByText, getByTestId, onChange, queryByTestId } = renderEditor();

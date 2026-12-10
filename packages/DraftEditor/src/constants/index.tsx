@@ -26,6 +26,7 @@ const SUBMIT = "submit";
 const HR_TAG = "<hr />";
 const TARGET_BLANK = "_blank";
 const ADD_LINK = "add-link";
+const UPDATE_LINK = "update-link";
 const MUTABLE = "MUTABLE";
 const CODE = "CODE";
 const APPLY_ENTITY = "apply-entity";
@@ -80,6 +81,7 @@ export {
   HR_TAG,
   TARGET_BLANK,
   ADD_LINK,
+  UPDATE_LINK,
   MUTABLE,
   CODE,
   APPLY_ENTITY,

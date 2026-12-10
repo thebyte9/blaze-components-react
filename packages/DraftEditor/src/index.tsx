@@ -39,6 +39,7 @@ import {
   LINK,
   MUTABLE,
   ADD_LINK,
+  UPDATE_LINK,
   BACKSPACE_COMMAND,
   UNDO,
   REDO,
@@ -49,8 +50,13 @@ import DecoratedLink from "./DecoratedLink";
 import EditorViewLinkModal from "./EditorViewLinkModal";
 import InlineToolbar from "./InlineToolbar";
 import { IDraftEditorProps } from "./interfaces";
+import { buildLinkData } from "./link-options";
 import linkStrategy from "./link-strategy";
-import { removeLinkByEntity, removeSelectedLinks } from "./link-utils";
+import {
+  getLinkEntityAtSelection,
+  removeLinkByEntity,
+  removeSelectedLinks,
+} from "./link-utils";
 import parseTextBlock from "./text-block-parser";
 import { Rect } from "./inline-toolbar-utils";
 
@@ -261,7 +267,7 @@ const DraftEditor: FunctionComponent<IDraftEditorProps> = ({
     return KEY_BINDING_NOT_HANDLED;
   };
 
-  const handleAddLink = (url, linkState) => {
+  const handleAddLink = (url, linkState, options) => {
     if (url === "") {
       if (linkState) {
         commit(removeLinkByEntity(editorState, linkState.entityKey), REMOVE_LINK);
@@ -281,34 +287,51 @@ const DraftEditor: FunctionComponent<IDraftEditorProps> = ({
 
       if (linkState) {
         const { entityKey } = linkState;
-        const contentStateWithLink = contentState.replaceEntityData(entityKey, {
-          url,
-        });
+        const contentStateWithLink = contentState.replaceEntityData(
+          entityKey,
+          buildLinkData(contentState.getEntity(entityKey).getData(), url, options)
+        );
         const newEditorState = EditorState.set(editorState, {
           currentContent: contentStateWithLink,
         });
 
-        commit(newEditorState, ADD_LINK);
+        commit(newEditorState, UPDATE_LINK);
       } else {
+        // Text selected inside a link re-links it: keep that link's other data
+        // (imported href, title, rel values the modal does not manage).
+        const linkKeyAtSelection = getLinkEntityAtSelection(editorState);
+        const existingLinkData = linkKeyAtSelection
+          ? contentState.getEntity(linkKeyAtSelection).getData()
+          : {};
         const contentStateWithEntity = contentState.createEntity(
           LINK,
           MUTABLE,
-          {
-            url,
-          }
+          buildLinkData(existingLinkData, url, options)
         );
 
         const entityKey = contentStateWithEntity.getLastCreatedEntityKey();
+        const selection = editorState.getSelection();
 
-        const contentStateWithLink = Modifier.applyEntity(
-          contentStateWithEntity,
-          editorState.getSelection(),
-          entityKey
-        );
-
-        const newEditorState = EditorState.set(editorState, {
-          currentContent: contentStateWithLink,
-        });
+        // With no text selected, insert the URL itself as the link text.
+        const newEditorState = selection.isCollapsed()
+          ? EditorState.push(
+              editorState,
+              Modifier.insertText(
+                contentStateWithEntity,
+                selection,
+                url,
+                editorState.getCurrentInlineStyle(),
+                entityKey
+              ),
+              "insert-characters"
+            )
+          : EditorState.set(editorState, {
+              currentContent: Modifier.applyEntity(
+                contentStateWithEntity,
+                selection,
+                entityKey
+              ),
+            });
 
         commit(newEditorState, ADD_LINK);
       }
@@ -436,8 +459,8 @@ const DraftEditor: FunctionComponent<IDraftEditorProps> = ({
             showAddLinkModal(false);
             setLinkContentState(undefined);
           }}
-          onSave={(url, linkState) => {
-            handleAddLink(url, linkState);
+          onSave={(url, linkState, options) => {
+            handleAddLink(url, linkState, options);
             setLinkContentState(undefined);
           }}
           onRemove={(linkState) => {

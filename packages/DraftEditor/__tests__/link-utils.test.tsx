@@ -2,6 +2,7 @@
 import { convertFromRaw, EditorState, SelectionState } from "draft-js";
 import expect from "expect";
 import {
+  getLinkEntityAtSelection,
   getSelectedLinkRanges,
   hasSelectedLink,
   removeLinkByEntity,
@@ -142,6 +143,29 @@ describe("link utils", () => {
 
       expect(urlAt(unlinked, "b", 7)).toBeNull();
       expect(urlAt(unlinked, "a", 5)).toBe("https://example.com/review");
+    });
+  });
+
+  describe("getLinkEntityAtSelection", () => {
+    const linkKey = select("a", 0).getCurrentContent().getBlockForKey("a").getEntityAt(5);
+
+    test("finds the link a caret is inside", () => {
+      expect(getLinkEntityAtSelection(select("a", 10))).toBe(linkKey);
+      expect(getLinkEntityAtSelection(select("a", 20))).toBeNull();
+    });
+
+    test("ignores a caret at the start of a link or outside one", () => {
+      expect(getLinkEntityAtSelection(select("a", 5))).toBeNull();
+      expect(getLinkEntityAtSelection(select("a", 2))).toBeNull();
+    });
+
+    test("finds the link a selection starts in", () => {
+      expect(getLinkEntityAtSelection(select("a", 5, "a", 22))).toBe(linkKey);
+      expect(getLinkEntityAtSelection(select("a", 0, "a", 10))).toBeNull();
+    });
+
+    test("ignores entities that are not links", () => {
+      expect(getLinkEntityAtSelection(select("c", 6, "c", 8))).toBeNull();
     });
   });
 });

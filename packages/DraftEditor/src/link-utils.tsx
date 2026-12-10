@@ -103,6 +103,26 @@ const unlinkRanges = (editorState, ranges) => {
 const hasSelectedLink = (editorState) =>
   getSelectedLinkRanges(editorState).length > 0;
 
+// The link a caret sits inside, or the link at the start of a selection.
+const getLinkEntityAtSelection = (editorState) => {
+  const contentState = editorState.getCurrentContent();
+  const selection = editorState.getSelection();
+  const block = contentState.getBlockForKey(selection.getStartKey());
+  const offset = selection.getStartOffset();
+  const entityKey = block.getEntityAt(offset);
+
+  if (!isLink(contentState, entityKey)) {
+    return null;
+  }
+  if (
+    selection.isCollapsed() &&
+    (offset === 0 || block.getEntityAt(offset - 1) !== entityKey)
+  ) {
+    return null;
+  }
+  return entityKey;
+};
+
 // Removes every link the selection touches, whole, keeping its text.
 const removeSelectedLinks = (editorState) =>
   unlinkRanges(editorState, getSelectedLinkRanges(editorState));
@@ -111,6 +131,7 @@ const removeLinkByEntity = (editorState, entityKey) =>
   unlinkRanges(editorState, getLinkRangesByEntity(editorState, entityKey));
 
 export {
+  getLinkEntityAtSelection,
   getSelectedLinkRanges,
   hasSelectedLink,
   removeSelectedLinks,
