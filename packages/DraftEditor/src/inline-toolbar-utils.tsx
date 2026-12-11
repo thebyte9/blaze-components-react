@@ -2,6 +2,7 @@
 // @ts-nocheck
 import React from "react";
 import { RichUtils } from "draft-js";
+import { hasSelectedLink } from "./link-utils";
 
 const generateActions = (
   alignment,
@@ -72,6 +73,10 @@ const generateActions = (
 ];
 
 const getClassnames = (action, editorState) => {
+  if (action.type === ACTION_TYPE.MODAL && hasSelectedLink(editorState)) {
+    return "editor-view__inlinetoolbar--item editor-view__inlinetoolbar--item__active";
+  }
+
   const currentInlineStyle = editorState.getCurrentInlineStyle();
 
   // inline style
@@ -133,6 +138,8 @@ const generateToolbar = (actions, editorState, handleAction) =>
         role="button"
         alt={action.label}
         aria-label={action.label}
+        title={action.title}
+        data-testid={action.testId}
         onMouseDown={(e) => {
           e.stopPropagation();
           e.preventDefault();
@@ -171,6 +178,30 @@ const ACTION_TYPE = {
   BLOCK: "block",
   ATOMIC: "atomic",
   MODAL: "modal",
+  REMOVE_LINK: "remove-link",
+};
+
+const REMOVE_LINK_ACTION = {
+  icon: "fas fa-unlink",
+  label: "Remove link",
+  testId: "remove-link",
+  title: "Remove link (Ctrl/Cmd+Shift+K)",
+  type: ACTION_TYPE.REMOVE_LINK,
+};
+
+// Remove link sits after Link, and only while the selection is in a link.
+const withRemoveLink = (actions, editorState) => {
+  if (!hasSelectedLink(editorState)) {
+    return actions;
+  }
+  const linkIndex = actions.findIndex(
+    ({ type }) => type === ACTION_TYPE.MODAL
+  );
+  return [
+    ...actions.slice(0, linkIndex + 1),
+    REMOVE_LINK_ACTION,
+    ...actions.slice(linkIndex + 1),
+  ];
 };
 
 const ENTITY = {
@@ -272,6 +303,7 @@ export {
   generateToolbarActions,
   getCurrentBlockAction,
   getCurrentBlockTypeLabel,
+  withRemoveLink,
   ACTION_TYPE,
   ENTITY,
   Rect,

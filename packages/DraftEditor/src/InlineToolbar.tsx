@@ -11,8 +11,10 @@ import {
   ACTION_TYPE,
   ENTITY,
   generateActions,
+  withRemoveLink,
   Rect,
 } from "./inline-toolbar-utils";
+import { removeSelectedLinks } from "./link-utils";
 
 const InlineToolbar = ({
   editorState,
@@ -33,10 +35,9 @@ const InlineToolbar = ({
   const format = isFormatDropdownOpen ? openClassName : closedClassName;
   const more = isMoreDropdownOpen ? openClassName : closedClassName;
 
-  const actions = generateActions(
-    alignment,
-    isAlignmentDropdownOpen,
-    setAlignmentDropdownOpen
+  const actions = withRemoveLink(
+    generateActions(alignment, isAlignmentDropdownOpen, setAlignmentDropdownOpen),
+    editorState
   );
 
   const handleAction = ({ action }) => {
@@ -44,6 +45,10 @@ const InlineToolbar = ({
       showAddLinkModal(true);
     } else {
       showAddLinkModal(false);
+    }
+
+    if (action.type === ACTION_TYPE.REMOVE_LINK) {
+      onChange(removeSelectedLinks(editorState));
     }
 
     if (action.type === ACTION_TYPE.ATOMIC) {
