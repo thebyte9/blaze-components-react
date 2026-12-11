@@ -46,32 +46,15 @@ const EditorViewLinkModal = ({
   const canRemoveLink = !!componentState || hasSelectedLink(editorState);
 
   useEffect(() => {
-    const selection = editorState.getSelection();
-    const anchorKey = selection.getAnchorKey();
-    const currentContent = editorState.getCurrentContent();
-    const currentContentBlock = currentContent.getBlockForKey(anchorKey);
-    const start = selection.getStartOffset();
-    const end = selection.getEndOffset();
-    const selectedText = currentContentBlock.getText().slice(start, end);
-
-    if (!selection.isCollapsed() && selectedText !== "") {
-      if (start !== end) {
-        const blockWithLinkAtBeginning = currentContent.getBlockForKey(
-          selection.getStartKey()
-        );
-
-        const linkKey = blockWithLinkAtBeginning.getEntityAt(
-          selection.getStartOffset()
-        );
-
-        if (linkKey) {
-          const linkInstance = currentContent.getEntity(linkKey);
-          const { url: currentUrl } = linkInstance.getData();
-
-          setUrl(currentUrl);
-          setOptions(getLinkOptions(linkInstance.getData()));
-        }
-      }
+    // A selection starting in a link, even one running into the next block,
+    // edits from that link's URL and options.
+    if (linkEntityKey && !componentState) {
+      const linkData = editorState
+        .getCurrentContent()
+        .getEntity(linkEntityKey)
+        .getData();
+      setUrl(linkData.url);
+      setOptions(getLinkOptions(linkData));
     }
 
     if (componentState) {
@@ -86,7 +69,7 @@ const EditorViewLinkModal = ({
     if (inputElement) {
       inputElement.focus();
     }
-  }, [editorState, componentState]);
+  }, [editorState, componentState, linkEntityKey]);
 
   return (
     <Modal

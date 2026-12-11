@@ -1,9 +1,11 @@
 // @ts-nocheck
 import { fireEvent, render } from "@testing-library/react";
 import expect from "expect";
+import { convertFromRaw, EditorState, SelectionState } from "draft-js";
 import React from "react";
 import EditorViewLinkModal from "../src/EditorViewLinkModal";
-import { LINK_URL, linkEntityKey, selectIn } from "./fixtures";
+import { block } from "./block";
+import { LINK_URL, linkEntityKey, rawWithLink, selectIn } from "./fixtures";
 
 const OFF = { newTab: false, nofollow: false, sponsored: false };
 const linkData = { url: LINK_URL, target: "_blank", rel: "sponsored" };
@@ -153,6 +155,20 @@ describe("EditorViewLinkModal link options", () => {
   test("shows the options of a link the selection starts in", () => {
     const { option } = renderModal({ editorState: selectIn(12, 22, linkData) });
 
+    expect(option("sponsored").checked).toBe(true);
+  });
+
+  test("shows the options of a link a selection starts in across blocks", () => {
+    const raw = rawWithLink(linkData);
+    raw.blocks.push(block("b", "Next paragraph", [], []));
+    const editorState = EditorState.acceptSelection(
+      EditorState.createWithContent(convertFromRaw(raw)),
+      SelectionState.createEmpty("a").merge({ focusKey: "b", anchorOffset: 12, focusOffset: 3 })
+    );
+    const { getByTestId, option } = renderModal({ editorState });
+
+    expect(getByTestId("link-input").value).toBe(LINK_URL);
+    expect(option("newTab").checked).toBe(true);
     expect(option("sponsored").checked).toBe(true);
   });
 
