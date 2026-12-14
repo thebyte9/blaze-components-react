@@ -8,7 +8,12 @@ import { block } from "./block";
 import { LINK_URL, linkEntityKey, rawWithLink, selectIn } from "./fixtures";
 
 const OFF = { newTab: false, nofollow: false, sponsored: false };
-const linkData = { url: LINK_URL, target: "_blank", rel: "sponsored" };
+const linkData = {
+  url: LINK_URL,
+  target: "_blank",
+  rel: "sponsored",
+  "data-link-options": "true",
+};
 
 const renderModal = (props) => {
   const handlers = { onClose: jest.fn(), onRemove: jest.fn(), onSave: jest.fn() };
@@ -172,15 +177,23 @@ describe("EditorViewLinkModal link options", () => {
     expect(option("sponsored").checked).toBe(true);
   });
 
-  test("starts a new link with every option off and explains the external defaults", () => {
+  test("opens an older link with only the options stored on it", () => {
+    const { option } = renderModal({
+      editorState: selectIn(12, 12, { url: LINK_URL, rel: "sponsored" }),
+    });
+
+    expect(option("newTab").checked).toBe(false);
+    expect(option("nofollow").checked).toBe(false);
+    expect(option("sponsored").checked).toBe(true);
+  });
+
+  test("starts a new link with every option off and says links are followed", () => {
     const { getByTestId, getByText, onSave } = renderModal({
       editorState: selectIn(0, 4, linkData),
     });
 
     expect(getByText("Link options")).toBeDefined();
-    expect(
-      getByText("Links to other sites open in a new tab with nofollow by default.")
-    ).toBeDefined();
+    expect(getByText("Links are followed unless nofollow or Sponsored is ticked.")).toBeDefined();
 
     fireEvent.click(getByTestId("link-modal-save-button"));
     expect(onSave).toHaveBeenCalledWith("", null, OFF);

@@ -3,6 +3,9 @@
 // both editors write the same link entity data.
 const TARGET_BLANK = "_blank";
 const REL_OPTIONS = { nofollow: "nofollow", sponsored: "sponsored" };
+// Exported as a data attribute so the frontend uses exactly the ticked options
+// instead of adding its defaults for other sites.
+const LINK_OPTIONS_SET = "data-link-options";
 
 const DEFAULT_LINK_OPTIONS = Object.freeze({
   newTab: false,
@@ -38,6 +41,7 @@ const buildLinkData = (data, url, options = DEFAULT_LINK_OPTIONS) => {
     ...("href" in rest ? { href: url } : {}),
     ...(options.newTab ? { target: TARGET_BLANK } : {}),
     ...(relTokens.length ? { rel: relTokens.join(" ") } : {}),
+    [LINK_OPTIONS_SET]: "true",
   };
 };
 

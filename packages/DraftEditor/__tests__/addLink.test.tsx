@@ -15,7 +15,7 @@ const setUrl = (getByTestId, url) =>
 describe("DraftEditor link options", () => {
   beforeAll(mockSelection);
 
-  test("saves the ticked options on a clicked link", () => {
+  test("saves exactly the options ticked on a clicked link", () => {
     const { getByTestId, getByText, onChange } = renderEditor();
 
     fireEvent.click(getByText("full review"));
@@ -24,7 +24,7 @@ describe("DraftEditor link options", () => {
     fireEvent.click(getByTestId("link-modal-save-button"));
 
     expect(linkDataIn(lastValue(onChange))).toEqual([
-      { rel: "sponsored", target: "_blank", url: LINK_URL },
+      { rel: "sponsored", target: "_blank", url: LINK_URL, "data-link-options": "true" },
     ]);
   });
 
@@ -47,7 +47,7 @@ describe("DraftEditor link options", () => {
     const value = lastValue(onChange);
     expect(value.blocks[0].entityRanges).toEqual([{ key: 0, length: 11, offset: 0 }]);
     expect(linkDataIn(value)).toEqual([
-      { href: URL, rel: "ugc sponsored", title: "Deal", url: URL },
+      { href: URL, rel: "ugc sponsored", title: "Deal", url: URL, "data-link-options": "true" },
     ]);
   });
 
@@ -64,6 +64,6 @@ describe("DraftEditor link options", () => {
     const value = lastValue(onChange);
     expect(value.blocks[0].text).toBe(`${URL}Read our full review now`);
     expect(value.blocks[0].entityRanges[0]).toEqual({ key: 0, length: URL.length, offset: 0 });
-    expect(linkDataIn(value)[0]).toEqual({ rel: "nofollow", url: URL });
+    expect(linkDataIn(value)[0]).toEqual({ rel: "nofollow", url: URL, "data-link-options": "true" });
   });
 });
