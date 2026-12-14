@@ -13,6 +13,7 @@ exports[`Autocomplete component should match snapshot 1`] = `
         for="input-text"
       />
       <input
+        autocomplete="blaze-field"
         data-testid="input"
         id="input-text"
         placeholder="Search"

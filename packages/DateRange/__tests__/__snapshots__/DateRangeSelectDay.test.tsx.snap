@@ -22,6 +22,7 @@ exports[`DateRange component should be defined and renders correctly (snapshot) 
           for="input-text"
         />
         <input
+          autocomplete="blaze-field"
           class="range-date"
           data-testid="custom"
           id="input-text"

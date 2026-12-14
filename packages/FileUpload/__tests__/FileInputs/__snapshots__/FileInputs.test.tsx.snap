@@ -36,6 +36,7 @@ exports[`FileInputs component should render without throwing error 1`] = `
       </span>
     </label>
     <input
+      autocomplete="blaze-field"
       data-testid="input"
       id="0-title-test-image-name"
       name="name"
@@ -77,6 +78,7 @@ exports[`FileInputs component should render without throwing error 1`] = `
       </span>
     </label>
     <input
+      autocomplete="blaze-field"
       data-testid="input"
       id="0-caption-test-image-name"
       name="caption-0-test-image-name"
@@ -118,6 +120,7 @@ exports[`FileInputs component should render without throwing error 1`] = `
       </span>
     </label>
     <input
+      autocomplete="blaze-field"
       data-testid="input"
       id="0-credits-test-image-name"
       name="credits-0-test-image-name"
@@ -159,6 +162,7 @@ exports[`FileInputs component should render without throwing error 1`] = `
       </span>
     </label>
     <input
+      autocomplete="blaze-field"
       data-testid="input"
       id="0-altText-test-image-name"
       name="altText-0-test-image-name"
@@ -200,6 +204,7 @@ exports[`FileInputs component should render without throwing error 1`] = `
       </span>
     </label>
     <input
+      autocomplete="blaze-field"
       data-testid="input"
       id="0-hrefUrl-test-image-name"
       name="hrefUrl-0-test-image-name"

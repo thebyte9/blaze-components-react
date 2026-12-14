@@ -74,6 +74,7 @@ exports[`Multiselect component matches snapshot (closed) 1`] = `
             <input
               aria-labelledby="name-label"
               aria-required="false"
+              autocomplete="blaze-field"
               data-testid="input"
               id="name"
               placeholder="Choose..."
@@ -162,6 +163,7 @@ exports[`Multiselect component matches snapshot when opened 1`] = `
             <input
               aria-labelledby="name-label"
               aria-required="false"
+              autocomplete="blaze-field"
               data-testid="input"
               id="name"
               placeholder="Choose..."

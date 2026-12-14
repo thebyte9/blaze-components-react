@@ -57,6 +57,7 @@ exports[`FileList component should match snapshot 1`] = `
             </span>
           </label>
           <input
+            autocomplete="blaze-field"
             data-testid="input"
             id="0-title-file-1png"
             name="name"
@@ -98,6 +99,7 @@ exports[`FileList component should match snapshot 1`] = `
             </span>
           </label>
           <input
+            autocomplete="blaze-field"
             data-testid="input"
             id="0-caption-file-1png"
             name="caption-0-file-1png"
@@ -139,6 +141,7 @@ exports[`FileList component should match snapshot 1`] = `
             </span>
           </label>
           <input
+            autocomplete="blaze-field"
             data-testid="input"
             id="0-credits-file-1png"
             name="credits-0-file-1png"
@@ -180,6 +183,7 @@ exports[`FileList component should match snapshot 1`] = `
             </span>
           </label>
           <input
+            autocomplete="blaze-field"
             data-testid="input"
             id="0-altText-file-1png"
             name="altText-0-file-1png"
@@ -221,6 +225,7 @@ exports[`FileList component should match snapshot 1`] = `
             </span>
           </label>
           <input
+            autocomplete="blaze-field"
             data-testid="input"
             id="0-hrefUrl-file-1png"
             name="hrefUrl-0-file-1png"
