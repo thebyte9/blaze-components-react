@@ -53,4 +53,25 @@ describe('Textarea component', () => {
     // const total = wrapper.find('span');
     // expect(total.text()).toContain(0);
   });
+
+  describe('autofill', () => {
+    test('blocks browser autofill by default', () => {
+      render(<Textarea {...defaultProps({ name: 'address' })} />);
+
+      expect(screen.getByRole('textbox')).toHaveAttribute('autocomplete', 'blaze-field');
+    });
+
+    test('leaves autofill alone when allowAutofill is set', () => {
+      render(<Textarea {...defaultProps({ name: 'address', allowAutofill: true })} />);
+
+      expect(screen.getByRole('textbox')).not.toHaveAttribute('autocomplete');
+      expect(screen.getByRole('textbox')).not.toHaveAttribute('allowautofill');
+    });
+
+    test('uses an explicit autoComplete value', () => {
+      render(<Textarea {...defaultProps({ autoComplete: 'street-address' })} />);
+
+      expect(screen.getByRole('textbox')).toHaveAttribute('autocomplete', 'street-address');
+    });
+  });
 });

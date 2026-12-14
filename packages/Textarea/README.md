@@ -26,10 +26,13 @@ The HTML textarea element represents a multi-line plain-text editing control, us
 
 ##### Textarea can receive a number of `props` as follow:
 
-| NAME     |   TYPE   | DEFAULT  |
-| :------- | :------: | :------: |
-| label    |  String  |  empty   |
-| value    |  String  |  empty   |
-| required | Boolean  |  false   |
-| limit    |  Number  |    0     |
-| onChange | Function | () => {} |
+| NAME          |   TYPE   | DEFAULT  |
+| :------------ | :------: | :------: |
+| label         |  String  |  empty   |
+| value         |  String  |  empty   |
+| required      | Boolean  |  false   |
+| limit         |  Number  |    0     |
+| onChange      | Function | () => {} |
+| allowAutofill | Boolean  |  false   |
+
+Browser autofill is blocked by default with `autocomplete="blaze-field"`, because Chrome ignores `autocomplete="off"`. Set `allowAutofill` to turn it back on, or pass your own `autoComplete` value.

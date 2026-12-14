@@ -13,3 +13,5 @@ export const LOADING = 'loading';
 export const WARNING = 'warning';
 export const MESSAGE = 'message';
 export const ICON = 'icon';
+// Chrome ignores autocomplete="off" but shows no suggestions for a token it doesn't recognise.
+export const AUTOFILL_OFF = 'blaze-field';

@@ -2,6 +2,7 @@ import { buildClassNames, ErrorMessage } from '@blaze-react/utils';
 import React, { FunctionComponent, useEffect, useState } from 'react';
 import ToggleInputType from '../ToggleInputType';
 import Tooltip from '@blaze-react/tooltip';
+import { AUTOFILL_OFF } from '../constants';
 
 interface IInputProps {
   disabled?: boolean;
@@ -22,6 +23,8 @@ interface IInputProps {
   style?: any;
   autoFocus?: boolean;
   tooltip?: any | string | JSX.Element;
+  allowAutofill?: boolean;
+  autoComplete?: string;
 }
 
 const Input: FunctionComponent<IInputProps> = ({
@@ -36,6 +39,8 @@ const Input: FunctionComponent<IInputProps> = ({
   validationMessage,
   value,
   tooltip = {},
+  allowAutofill = false,
+  autoComplete,
   ...attrs
 }): JSX.Element => {
   const initialValue = value ? value : '';
@@ -91,6 +96,7 @@ const Input: FunctionComponent<IInputProps> = ({
         disabled={disabled}
         type={newType}
         required={required}
+        autoComplete={autoComplete ?? (allowAutofill ? undefined : AUTOFILL_OFF)}
         {...attrs}
         id={fieldName}
       />

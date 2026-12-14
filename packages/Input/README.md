@@ -58,3 +58,6 @@ Create basic single-line input fields.
 | hideTypeToggle    | Boolean  |         false          |
 | error             | Boolean  |         false          |
 | onChange          | Function |        () => {}        |
+| allowAutofill     | Boolean  |         false          |
+
+Browser autofill is blocked by default with `autocomplete="blaze-field"`, because Chrome ignores `autocomplete="off"`. Set `allowAutofill` on login and password forms, or pass your own `autoComplete` value.

@@ -118,4 +118,25 @@ describe('Input component', () => {
     expect(getByTestId('input')).toHaveValue(inputValue);
     expect(stateValue).toEqual(inputValue);
   });
+
+  describe('autofill', () => {
+    test('blocks browser autofill by default', () => {
+      const { getByTestId } = render(<Input {...defaultProps({ name: 'email' })} />);
+
+      expect(getByTestId('input')).toHaveAttribute('autocomplete', 'blaze-field');
+    });
+
+    test('leaves autofill alone when allowAutofill is set', () => {
+      const { getByTestId } = render(<Input {...defaultProps({ name: 'email', allowAutofill: true })} />);
+
+      expect(getByTestId('input')).not.toHaveAttribute('autocomplete');
+      expect(getByTestId('input')).not.toHaveAttribute('allowautofill');
+    });
+
+    test('uses an explicit autoComplete value', () => {
+      const { getByTestId } = render(<Input {...defaultProps({ autoComplete: 'current-password' })} />);
+
+      expect(getByTestId('input')).toHaveAttribute('autocomplete', 'current-password');
+    });
+  });
 });

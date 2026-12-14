@@ -1,6 +1,10 @@
 import { buildClassNames, ErrorMessage } from '@blaze-react/utils';
 import Tooltip from '@blaze-react/tooltip';
 import React, { FunctionComponent, TextareaHTMLAttributes, useEffect, useState } from 'react';
+
+// Chrome ignores autocomplete="off" but shows no suggestions for a token it doesn't recognise.
+const AUTOFILL_OFF = 'blaze-field';
+
 interface ITextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label: string;
   required?: boolean;
@@ -11,6 +15,7 @@ interface ITextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   validationMessage?: string | JSX.Element;
   placeholder?: string;
   tooltip?: any | string | JSX.Element;
+  allowAutofill?: boolean;
 }
 const Textarea: FunctionComponent<ITextareaProps> = ({
   value,
@@ -21,6 +26,8 @@ const Textarea: FunctionComponent<ITextareaProps> = ({
   validationMessage,
   required,
   tooltip = {},
+  allowAutofill = false,
+  autoComplete,
   ...attrs
 }) => {
   const [content, setContent] = useState<string>('');
@@ -52,6 +59,7 @@ const Textarea: FunctionComponent<ITextareaProps> = ({
         onChange={handleChange}
         required={required}
         id={fieldName}
+        autoComplete={autoComplete ?? (allowAutofill ? undefined : AUTOFILL_OFF)}
         {...attrs}
       />
       {!!limit && <span>{total}</span>}

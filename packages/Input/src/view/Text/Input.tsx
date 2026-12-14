@@ -6,6 +6,7 @@ import { LoadingIcon } from './Icons/LoadingIcon';
 import { SuccessIcon } from './Icons/SuccessIcon';
 import { WarningIcon } from './Icons/WarningIcon';
 import Tooltip from '@blaze-react/tooltip';
+import { AUTOFILL_OFF } from '../../constants';
 
 interface ExtendedTextInputProps extends TextInputProps {
   tooltip?: any | string | JSX.Element;
@@ -22,6 +23,7 @@ export const TextInput = ({
   id,
   name,
   tooltip = {},
+  allowAutofill = false,
   ...rest
 }: ExtendedTextInputProps): JSX.Element => {
   const iconProps = {
@@ -45,7 +47,7 @@ export const TextInput = ({
         <input
           className={classes[currentState].input}
           placeholder={placeholder}
-          autoComplete="true"
+          autoComplete={allowAutofill ? undefined : AUTOFILL_OFF}
           loading={currentState === InputState.Loading}
           {...rest}
           id={fieldName}
