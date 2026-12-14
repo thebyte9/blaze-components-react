@@ -37,4 +37,10 @@ describe('TextInput autofill', () => {
 
     expect(screen.getByRole('textbox')).not.toHaveAttribute('autocomplete');
   });
+
+  test('uses an explicit autoComplete value', () => {
+    renderTextInput({ autoComplete: 'email' });
+
+    expect(screen.getByRole('textbox')).toHaveAttribute('autocomplete', 'email');
+  });
 });

@@ -70,7 +70,8 @@ export interface TextInputProps {
   type: InputType;
   id?: string,
   name?: string,
-  allowAutofill?: boolean
+  allowAutofill?: boolean,
+  autoComplete?: string
 }
 
 export interface InputControllerProps extends TextInputProps {
