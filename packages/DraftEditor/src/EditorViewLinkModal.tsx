@@ -109,7 +109,7 @@ const EditorViewLinkModal = ({
             </label>
           ))}
           <p className="editor-view-link-modal__hint">
-            Links to other sites open in a new tab with nofollow by default.
+            Links are followed unless nofollow or Sponsored is ticked.
           </p>
         </fieldset>
       </div>
